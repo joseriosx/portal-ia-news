@@ -1,0 +1,193 @@
+/**
+ * globals.css — Portal de Notícias IA
+ * Estilos básicos para o feed gaveta, responsividade mobile.
+ * CSS puro — Tailwind CSS opcional (não incluso no MVP).
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Variáveis de tema (modo claro/escuro) */
+:root {
+  --background: oklch(1 1 1);
+  --foreground: oklch(0.145 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --muted-background: oklch(0.97 0 0);
+  --primary: oklch(0.647 0.127 285.7);
+  --card: oklch(1 1 1);
+  --border: oklch(0.9 0 0);
+}
+
+/* Reset e base */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  background-color: var(--background);
+  color: var(--foreground);
+  line-height: 1.6;
+}
+
+/* Container e layout */
+.main-content {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Cards do feed gaveta */
+.feed-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+.feed-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.feed-card-img {
+  width: 100%;
+  height: 180px;
+}
+
+.feed-card-title {
+  font-size: 1.1rem;
+  --tw-text-opacity: 1;
+  color: var(--foreground);
+}
+
+.feed-card-resumo {
+  --tw-text-opacity: 1;
+  color: var(--muted-foreground);
+}
+
+.feed-card-meta {
+  --tw-text-opacity: 1;
+  color: var(--muted-foreground);
+}
+
+.feed-card-fonte {}
+
+/* Badges */
+.badge {
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.badge.parcial {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+/* Chips de categoria (filtro) */
+.filter-chip {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.filter-chip-active {
+  background-color: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* Botão Ver Original */
+.btn-ver-original {
+  background-color: var(--primary);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-ver-original:hover {
+  background-color: #5b21b6;
+}
+
+/* Aviso de conteúdo parcial */
+.partial-alert {
+  background-color: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.partial-alert p {
+  margin: 0.5rem 0;
+}
+
+.partial-alert a {
+  color: #92400e;
+  font-weight: 500;
+}
+
+/* Spinner animado */
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Responsividade mobile */
+@media (max-width: 640px) {
+  .feed-card-img {
+    height: 140px;
+  }
+
+  .feed-card {
+    margin-bottom: 1rem;
+  }
+
+  .main-content {
+    padding: 0 0.75rem;
+  }
+
+  .filter-chip {
+    font-size: 0.75rem;
+    padding: 3px 6px;
+  }
+}
+
+/* Reduzir movimento se usuário preferir */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+  .feed-card {
+    transition: none;
+  }
+}

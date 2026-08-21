@@ -1,0 +1,28 @@
+# ============================================
+# requirements.txt — Agentes Python
+# Portal de Notícias IA
+# ============================================
+
+# Descoberta (RSS feeds)
+feedparser>=6.0.0
+trafilatura>=1.8.0
+
+# HTTP e retry
+requests>=2.31.0
+tenacity>=8.2.0
+
+# IA / LLM
+langchain>=0.2.0
+langchain-openai>=0.1.0
+langgraph>=0.1.0
+openai>=1.30.0
+
+# Tradução
+deepl>=1.17.0
+langdetect>=1.0.0
+
+# Validação de dados
+pydantic>=2.7.0
+
+# Utilitários
+python-dotenv>=1.0.0

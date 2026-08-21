@@ -1,0 +1,50 @@
+{
+  "cache_entries": [
+    {
+      "hash_origem": "sha256_of_original_english_title",
+      "texto_original": "Meta Releases Llama 4 Open Source Model",
+      "texto_pt": "Meta Lanca Modelo Open Source Llama 4",
+      "provedor": "deepl",
+      "data": "2026-08-15T10:05:00Z"
+    },
+    {
+      "hash_origem": "sha256_of_original_english_summary",
+      "texto_original": "Meta has released Llama 4, a powerful open source language model.",
+      "texto_pt": "Meta lancou o Llama 4, um poderoso modelo de linguagem open source.",
+      "provedor": "deepl",
+      "data": "2026-08-15T10:05:01Z"
+    }
+  ],
+  "consumption": [
+    {
+      "ano_mes": "2026-08",
+      "provedor": "deepl",
+      "caracteres": 45000,
+      "limite": 500000,
+      "pct_used": 0.09
+    }
+  ],
+  "fallback_scenarios": [
+    {
+      "name": "deepl_timeout",
+      "original": "New AI breakthrough announced today",
+      "error": "ConnectionTimeout",
+      "expected_result": "fallback_didatica",
+      "fallback_text": "[Traducao indisponivel no momento. O conteudo original esta disponivel via link acima.]"
+    },
+    {
+      "name": "deepl_rate_limit",
+      "original": "Major tech company acquires AI startup",
+      "error": "TooManyRequests",
+      "expected_result": "fallback_didatica",
+      "fallback_text": "[Traducao indisponivel no momento. O conteudo original esta disponivel via link acima.]"
+    },
+    {
+      "name": "deepl_auth_error",
+      "original": "Research paper on LLMs published",
+      "error": "AuthorizationError",
+      "expected_result": "fallback_didatica",
+      "fallback_text": "[Traducao indisponivel no momento. O conteudo original esta disponivel via link acima.]"
+    }
+  ]
+}

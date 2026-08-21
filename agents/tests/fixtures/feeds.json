@@ -1,0 +1,81 @@
+{
+  "g1_tecnologia": {
+    "title": "G1 Tecnologia",
+    "link": "https://g1.globo.com/tecnologia/",
+    "entries": [
+      {
+        "guid": "g1-001",
+        "title": "IA da Google supera medicos em diagnostico",
+        "link": "https://g1.globo.com/tecnologia/ia-google-medicos-001",
+        "published": "Wed, 15 Aug 2026 08:00:00 +0000",
+        "summary": "Um estudo recente mostra que a inteligencia artificial da Google superou medicos humanos em diagnosticos precoces de cancer."
+      },
+      {
+        "guid": "g1-002",
+        "title": "Apple anuncia novo chip M5 para computadores",
+        "link": "https://g1.globo.com/tecnologia/apple-chip-m5-002",
+        "published": "Wed, 15 Aug 2026 09:00:00 +0000",
+        "summary": "A Apple revelou seu novo processador M5 focado em IA."
+      },
+      {
+        "guid": "g1-duplicate",
+        "title": "IA da Google supera medicos - versao republicada",
+        "link": "https://g1.globo.com/tecnologia/ia-google-medicos-001",
+        "published": "Wed, 15 Aug 2026 10:00:00 +0000",
+        "summary": "Republicacao do mesmo artigo."
+      }
+    ]
+  },
+  "google_news": {
+    "title": "Google News - IA",
+    "link": "https://news.google.com/search?q=inteligencia+artificial",
+    "entries": [
+      {
+        "guid": "gn-001",
+        "title": "OpenAI announces GPT-5 with breakthrough capabilities",
+        "link": "https://example.com/openai-gpt5-001",
+        "published": "Wed, 15 Aug 2026 07:00:00 +0000",
+        "summary": "OpenAI has released GPT-5, its most advanced language model to date."
+      },
+      {
+        "guid": "gn-002",
+        "title": "New AI startup raises  in Series C",
+        "link": "https://example.com/ai-startup-500m-002",
+        "published": "Tue, 14 Aug 2026 15:00:00 +0000",
+        "summary": "An AI startup focused on healthcare has raised  million."
+      }
+    ]
+  },
+  "edge_cases": {
+    "empty_feed": {
+      "title": "Empty Feed",
+      "link": "https://example.com/empty",
+      "entries": []
+    },
+    "malformed_entry": {
+      "entries": [
+        {
+          "guid": "malformed-001"
+        }
+      ]
+    },
+    "very_long_title": {
+      "entries": [
+        {
+          "guid": "long-001",
+          "title": "A" * 5000,
+          "link": "https://example.com/very-long-title"
+        }
+      ]
+    },
+    "special_characters": {
+      "entries": [
+        {
+          "guid": "special-001",
+          "title": "AI & Machine Learning: The \"Future\" <2026> - What's Next?",
+          "link": "https://example.com/special-chars"
+        }
+      ]
+    }
+  }
+}

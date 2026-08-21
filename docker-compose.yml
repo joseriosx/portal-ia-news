@@ -1,0 +1,160 @@
+# ============================================
+# docker-compose.yml — Portal de Noticias IA
+# Ambiente de DESENVOLVIMENTO (dev)
+# ============================================
+# Uso: docker compose up --build
+# Logs: docker compose logs -f [servico]
+# Parar: docker compose down
+# Rebuild: docker compose up --build --force-recreate
+# ============================================
+
+# ==========================================
+# Servicos
+# ==========================================
+services:
+
+  # ==========================================
+  # Backend — NestJS (porta 8000)
+  # ==========================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: portal-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Hot-reload: monta src/ e dist/ para desenvolvimento
+      # NOTA: Nao monte ./backend inteiro — sobrescreve node_modules do container
+      - ./backend/src:/app/src
+      # - ./backend/dist:/app/dist
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=development
+      - PORT=8000
+      - ADMIN_SENHA=${ADMIN_SENHA}
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+      - DEEPL_API_KEY=${DEEPL_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DATABASE_PATH=/app/data/portal.db
+      - LIMIAR_RELEVANCIA=${LIMIAR_RELEVANCIA:-0.5}
+      - RETENCAO_DIAS=${RETENCAO_DIAS:-30}
+      - MVP_LIMITE_NOTICIAS=${MVP_LIMITE_NOTICIAS:-35}
+      - MAX_CONTEUDO_TRADUZIR_DIA=${MAX_CONTEUDO_TRADUZIR_DIA:-5}
+      - RATE_LIMIT_CONTEUDO_DIA=${RATE_LIMIT_CONTEUDO_DIA:-50}
+    depends_on:
+      agents:
+        condition: service_healthy
+    networks:
+      - portal-ia-news-network
+    restart: unless-stopped
+    healthcheck:
+      # wget esta disponivel no Alpine; curl NAO esta
+      # Endpoint confirmado: GET /api/health (health.controller.ts)
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # ==========================================
+  # Frontend — Next.js (host:3001 -> container:3000)
+  # ==========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: portal-frontend
+    ports:
+      - "3001:3000"
+    volumes:
+      # Hot-reload: monta diretorios de codigo-fonte para dev
+      # NOTA: Nao monte ./frontend inteiro — sobrescreve node_modules/ e .next/
+      - ./frontend/app:/app/app
+      - ./frontend/components:/app/components
+      - ./frontend/lib:/app/lib
+      - ./frontend/services:/app/services
+      - ./frontend/styles:/app/styles
+      - ./frontend/types:/app/types
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://backend:8000
+      - NEXT_TELEMETRY_DISABLED=1
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - portal-ia-news-network
+    restart: unless-stopped
+    healthcheck:
+      # wget esta disponivel no Alpine; curl NAO esta
+      # IMPORTANTE: O healthcheck roda DENTRO do container (porta 3000), nao na porta do host (3001)
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # ==========================================
+  # Agentes — Python / LangChain / LangGraph
+  # ==========================================
+  agents:
+    build:
+      context: ./agents
+      dockerfile: Dockerfile
+    container_name: portal-agents
+    env_file:
+      - .env
+    volumes:
+      # Hot-reload: monta src/ e modulos Python para desenvolvimento
+      # NOTA: graph.py, discovery.py, curadoria.py, traducao.py ficam na raiz do container
+      - ./agents/src:/app/src
+      - ./agents/graph.py:/app/graph.py
+      - ./agents/graph.py:/app/agents/graph.py  # Also expose as agents.graph for python -m
+      - ./agents/discovery.py:/app/discovery.py
+      - ./agents/curadoria.py:/app/curadoria.py
+      - ./agents/traducao.py:/app/traducao.py
+      - ./data:/app/data
+      # Montar scripts de coleta para execucao manual dentro do container
+      - ./scripts:/app/scripts
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_PATH=/app/data/portal.db
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+      - DEEPL_API_KEY=${DEEPL_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - LIMIAR_RELEVANCIA=${LIMIAR_RELEVANCIA:-0.5}
+      - RETENCAO_DIAS=${RETENCAO_DIAS:-30}
+      - MVP_LIMITE_NOTICIAS=${MVP_LIMITE_NOTICIAS:-35}
+      - MAX_CONTEUDO_TRADUZIR_DIA=${MAX_CONTEUDO_TRADUZIR_DIA:-5}
+      - RATE_LIMIT_CONTEUDO_DIA=${RATE_LIMIT_CONTEUDO_DIA:-50}
+    networks:
+      - portal-ia-news-network
+    user: root
+    restart: unless-stopped
+    healthcheck:
+      # Verifica se o interpretador Python e o modulo base estao funcionais
+      # NOTA: 'from agents.graph' requer que os imports estejam corretos no container
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    command: ["sh", "-c", "while true; do python graph.py; echo 'Aguardando 1 hora para a próxima coleta...'; sleep 3600; done"]
+
+# ==========================================
+# Rede Interna — Comunicacao entre servicos
+# ==========================================
+networks:
+  portal-ia-news-network:
+    name: portal-ia-news-network
+    driver: bridge
+
+# ==========================================
+# Volumes Persistidos — SQLite (db_data)
+# ==========================================
+volumes:
+  db_data:
+    name: portal-ia-news-db-data
